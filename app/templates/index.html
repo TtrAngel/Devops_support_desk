@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevOps Support Desk</title>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span class="brand-icon">D</span>
+            <div>
+                <h1>DevOps Support Desk</h1>
+                <p>IT Service Management</p>
+            </div>
+        </div>
+        <span class="system-status">● Sistema operacional</span>
+    </header>
+
+    <main class="container">
+
+        <section class="welcome">
+            <div>
+                <p class="eyebrow">PAINEL DE OPERAÇÕES</p>
+                <h2>Central de chamados</h2>
+                <p>Gerencie incidentes e acompanhe as solicitações de TI.</p>
+            </div>
+        </section>
+
+        <section class="stats">
+            <div class="stat-card">
+                <span>Total de chamados</span>
+                <strong>{{ total }}</strong>
+            </div>
+
+            <div class="stat-card">
+                <span>Abertos</span>
+                <strong>{{ open_tickets }}</strong>
+            </div>
+
+            <div class="stat-card">
+                <span>Em andamento</span>
+                <strong>{{ progress_tickets }}</strong>
+            </div>
+
+            <div class="stat-card">
+                <span>Resolvidos</span>
+                <strong>{{ resolved_tickets }}</strong>
+            </div>
+        </section>
+
+        <section class="content-grid">
+
+            <div class="panel">
+                <h3>Novo chamado</h3>
+                <p class="subtitle">Registre uma nova solicitação.</p>
+
+                <form action="{{ url_for('main.create_ticket') }}"
+                      method="POST">
+
+                    <label>Título</label>
+                    <input type="text" name="title"
+                           placeholder="Ex: Computador não inicia"
+                           maxlength="120" required>
+
+                    <label>Descrição</label>
+                    <textarea name="description"
+                              placeholder="Descreva o problema..."
+                              required></textarea>
+
+                    <label>Prioridade</label>
+                    <select name="priority">
+                        <option>Baixa</option>
+                        <option selected>Média</option>
+                        <option>Alta</option>
+                    </select>
+
+                    <button type="submit">+ Criar chamado</button>
+                </form>
+            </div>
+
+            <div class="panel tickets-panel">
+                <div class="panel-heading">
+                    <div>
+                        <h3>Chamados recentes</h3>
+                        <p class="subtitle">Acompanhamento das solicitações</p>
+                    </div>
+                    <span class="counter">{{ total }}</span>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}
+                        <div class="alert {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endwith %}
+
+                {% if tickets %}
+                    {% for ticket in tickets %}
+                        <article class="ticket">
+                            <div class="ticket-info">
+                                <strong>#{{ ticket.id }} — {{ ticket.title }}</strong>
+                                <p>{{ ticket.description }}</p>
+
+                                <div class="ticket-meta">
+                                    <span class="priority {{ ticket.priority|lower }}">
+                                        {{ ticket.priority }}
+                                    </span>
+                                    <span class="status">
+                                        {{ ticket.status }}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <form action="{{ url_for('main.update_ticket', ticket_id=ticket.id) }}"
+                                  method="POST"
+                                  class="status-form">
+
+                                <select name="status">
+                                    <option value="Aberto"
+                                        {% if ticket.status == "Aberto" %}selected{% endif %}>
+                                        Aberto
+                                    </option>
+
+                                    <option value="Em andamento"
+                                        {% if ticket.status == "Em andamento" %}selected{% endif %}>
+                                        Em andamento
+                                    </option>
+
+                                    <option value="Resolvido"
+                                        {% if ticket.status == "Resolvido" %}selected{% endif %}>
+                                        Resolvido
+                                    </option>
+                                </select>
+
+                                <button type="submit" class="update-button">
+                                    Atualizar
+                                </button>
+                            </form>
+                        </article>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state">
+                        <p>Nenhum chamado cadastrado.</p>
+                        <span>Crie seu primeiro chamado para começar.</span>
+                    </div>
+                {% endif %}
+            </div>
+
+        </section>
+    </main>
+
+    <footer>
+        DevOps Support Desk · Laboratório acadêmico de DevOps
+    </footer>
+</body>
+</html>
